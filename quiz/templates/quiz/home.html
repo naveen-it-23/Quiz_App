@@ -1,0 +1,22 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Available Quizzes</h3>
+
+<div class="row">
+    {% for quiz in quizzes %}
+        <div class="col-md-4 mb-4">
+            <div class="custom-card">
+                <h5>{{ quiz.title }}</h5>
+                <p>⏱ {{ quiz.time_limit }} seconds</p>
+                <a href="{% url 'quiz' quiz.id %}" class="btn btn-primary w-100">
+                    Start Quiz
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <p>No quizzes available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

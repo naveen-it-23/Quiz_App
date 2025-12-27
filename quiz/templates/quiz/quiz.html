@@ -1,0 +1,167 @@
+{% extends 'quiz/base.html' %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+
+<!-- STICKY TIMER -->
+<div id="timerBar" class="sticky-top bg-dark text-white p-3 rounded mb-4 shadow text-center">
+    ⏱ Time Left:
+    <span id="timer" class="fw-bold text-success">{{ quiz.time_limit }}</span> seconds
+</div>
+
+<form method="post" id="quizForm">
+    {% csrf_token %}
+
+    {% for q in questions %}
+    <div class="card mb-4 shadow question-card">
+        <div class="card-body">
+            <h5 class="mb-3">
+                Q{{ forloop.counter }}. {{ q.text }}
+            </h5>
+
+            <label class="option-label">
+                <input type="radio" name="{{ q.id }}" value="1">
+                <span class="option-text">{{ q.option1 }}</span>
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="{{ q.id }}" value="2">
+                <span class="option-text">{{ q.option2 }}</span>
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="{{ q.id }}" value="3">
+                <span class="option-text">{{ q.option3 }}</span>
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="{{ q.id }}" value="4">
+                <span class="option-text">{{ q.option4 }}</span>
+            </label>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- STICKY SUBMIT -->
+    <div class="sticky-bottom bg-white p-3 shadow text-center">
+        <button type="submit" class="btn btn-danger btn-lg px-5">
+            Submit Quiz
+        </button>
+    </div>
+</form>
+
+<!-- ALERT POPUP -->
+<div id="alertBox" class="alert-popup">
+    ⚠️ Only <span id="alertTime">10</span> seconds left!
+</div>
+
+<script>
+    let timeLeft = {{ quiz.time_limit }};
+    const timer = document.getElementById("timer");
+    const timerBar = document.getElementById("timerBar");
+    const alertBox = document.getElementById("alertBox");
+
+    let alertShown = false;
+
+    let interval = setInterval(() => {
+        timer.innerText = timeLeft;
+
+        if (timeLeft === 10 && !alertShown) {
+            alertBox.classList.add("show");
+            alertShown = true;
+            setTimeout(() => alertBox.classList.remove("show"), 4000);
+        }
+
+        if (timeLeft <= 10) {
+            timer.className = "fw-bold text-warning";
+            timerBar.classList.add("warning");
+        }
+
+        if (timeLeft <= 5) {
+            timer.className = "fw-bold text-danger";
+            timerBar.classList.add("danger", "shake");
+        }
+
+        if (timeLeft <= 0) {
+            clearInterval(interval);
+            document.getElementById("quizForm").submit();
+        }
+
+        timeLeft--;
+    }, 1000);
+</script>
+
+<style>
+.question-card {
+    animation: fadeSlide 0.6s ease;
+}
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.option-label {
+    display: block;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+.option-label input {
+    display: none;
+}
+.option-text {
+    display: block;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    transition: all 0.3s ease;
+}
+
+.option-label:hover .option-text {
+    background: #f1f1f1;
+}
+
+.option-label input:checked + .option-text {
+    background: #d1e7dd;
+    border-color: #198754;
+    color: #0f5132;
+    animation: pulse 0.4s ease;
+    box-shadow: 0 0 15px rgba(25,135,84,0.6);
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.alert-popup {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    background: #ffc107;
+    padding: 20px 30px;
+    font-size: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: 0.4s;
+}
+.alert-popup.show {
+    transform: translateX(-50%) scale(1);
+}
+
+.warning { background: #ffc107 !important; }
+.danger { background: #dc3545 !important; color: white; }
+
+.shake {
+    animation: shake 0.3s infinite;
+}
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-3px); }
+    100% { transform: translateX(0); }
+}
+</style>
+
+{% endblock %}

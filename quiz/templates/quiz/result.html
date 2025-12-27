@@ -1,0 +1,24 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<div class="card text-center">
+    <div class="card-body">
+        <h2 class="card-title">Quiz Result</h2>
+
+        {% if result %}
+            <p class="fs-4">
+                <strong>Quiz:</strong> {{ result.quiz.title }}
+            </p>
+
+            <p class="fs-4">
+                <strong>Your Score:</strong> {{ result.score }}
+            </p>
+        {% else %}
+            <p>No result found.</p>
+        {% endif %}
+
+        <a href="/" class="btn btn-primary mt-3">Go to Home</a>
+        <a href="/leaderboard/" class="btn btn-secondary mt-3">View Leaderboard</a>
+    </div>
+</div>
+{% endblock %}
